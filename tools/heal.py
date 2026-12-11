@@ -32,7 +32,7 @@ def sanitize_filename(name: str) -> str:
     original = name
     name = re.sub(r"[/\\:\0]", "", name)
     name = name.lstrip(".")
-    name = "_".join(name.split())
+    name = " ".join(name.split())
     if not name:
         raise ValueError(f"Entity name became empty after sanitization: {original!r}")
     return name
