@@ -83,7 +83,7 @@ def sha256(text: str, truncate: int = 0) -> str:
     """SHA-256 hex digest of *text*, optionally truncated to *truncate* chars.
 
     Default is the full 64-char hash.  Pass truncate=16 for the short form
-    used by ingest.py and refresh.py.
+    used by ingest.py.
     """
     h = hashlib.sha256(text.encode()).hexdigest()
     return h[:truncate] if truncate else h
