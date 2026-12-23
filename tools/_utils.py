@@ -92,13 +92,18 @@ def sha256(text: str, truncate: int = 0) -> str:
 # ── Wiki helpers ───────────────────────────────────────────────────────
 
 def extract_wikilinks(content: str, unique: bool = False) -> list[str]:
-    """Extract all [[WikiLink]] targets from page content.
+    """Extract page targets, excluding display aliases and heading fragments.
 
     Args:
         unique: Deduplicate results (used by build_graph.py).
     """
     links = re.findall(r"\[\[([^\]]+)\]\]", content)
-    return list(set(links)) if unique else links
+    targets = []
+    for link in links:
+        page = link.partition("|")[0].partition("#")[0].strip()
+        if page:
+            targets.append(page)
+    return list(dict.fromkeys(targets)) if unique else targets
 
 
 def all_wiki_pages(extra_exclude: set[str] | None = None) -> list[Path]:
