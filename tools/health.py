@@ -37,16 +37,19 @@ from tools._utils import REPO_ROOT, WIKI_DIR, INDEX_FILE, LOG_FILE, read_file, a
 
 # Minimum content length (excluding frontmatter) to not be considered a stub
 STUB_THRESHOLD_CHARS = 100
+_FRONTMATTER_RE = re.compile(
+    r"^---[ \t]*\r?\n(?:.*?\r?\n)?---[ \t]*(?:\r?\n|$)",
+    re.DOTALL,
+)
 
 
 def strip_frontmatter(content: str) -> str:
     """Remove YAML frontmatter (--- ... ---) from content."""
     # Strip UTF-8 BOM and leading whitespace before checking for frontmatter
     cleaned = content.lstrip("\ufeff").lstrip()
-    if cleaned.startswith("---"):
-        end = cleaned.find("---", 3)
-        if end != -1:
-            return cleaned[end + 3:].strip()
+    match = _FRONTMATTER_RE.match(cleaned)
+    if match:
+        return cleaned[match.end():].strip()
     return cleaned.strip()
 
 
