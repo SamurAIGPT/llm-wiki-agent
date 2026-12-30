@@ -35,10 +35,11 @@ from tools._utils import (
 GRAPH_JSON = GRAPH_DIR / "graph.json"
 
 
-def page_name_to_path(name: str) -> list[Path]:
+def page_name_to_path(name: str, pages: list[Path] | None = None) -> list[Path]:
     """Try to resolve a [[WikiLink]] to a file path."""
     candidates = []
-    for p in all_wiki_pages():
+    wiki_pages = all_wiki_pages() if pages is None else pages
+    for p in wiki_pages:
         if p.stem.lower() == name.lower() or p.stem == name:
             candidates.append(p)
     return candidates
@@ -49,10 +50,12 @@ def find_orphans(pages: list[Path]) -> list[Path]:
     for p in pages:
         content = read_file(p)
         for link in extract_wikilinks(content):
-            resolved = page_name_to_path(link)
+            resolved = page_name_to_path(link, pages=pages)
             for r in resolved:
-                inbound[r] += 1
-    return [p for p in pages if inbound[p] == 0 and p != WIKI_DIR / "overview.md"]
+                if r != p:
+                    inbound[r] += 1
+    overview = (WIKI_DIR / "overview.md").resolve()
+    return [p for p in pages if inbound[p] == 0 and p.resolve() != overview]
 
 
 def find_broken_links(pages: list[Path]) -> list[tuple[Path, str]]:
@@ -60,7 +63,7 @@ def find_broken_links(pages: list[Path]) -> list[tuple[Path, str]]:
     for p in pages:
         content = read_file(p)
         for link in extract_wikilinks(content):
-            if not page_name_to_path(link):
+            if not page_name_to_path(link, pages=pages):
                 broken.append((p, link))
     return broken
 
